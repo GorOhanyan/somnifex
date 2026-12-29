@@ -1,0 +1,37 @@
+# Somnifex: Postgres, Rust API and Next.js front, run with rootless Docker.
+# Secrets in ./.env next to this file (chmod 600), never in git.
+name: somnifex
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: somnifex
+      POSTGRES_USER: somnifex
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U somnifex"]
+      interval: 5s
+      retries: 20
+  api:
+    build: { context: .., dockerfile: deploy/api.Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://somnifex:${DB_PASSWORD}@db:5432/somnifex
+      UPLOADS_DIR: /app/uploads
+    volumes: [uploads:/app/uploads]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    build: { context: .., dockerfile: deploy/web.Dockerfile }
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8787
+      UPLOADS_DIR: /app/uploads
+    volumes: ["uploads:/app/uploads:ro"]
+    depends_on: [api]
+    ports: ["${WEB_BIND:-127.0.0.1:3000}:3000"]
+volumes:
+  pg: {}
+  uploads: {}

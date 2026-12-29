@@ -39,3 +39,27 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/work
+/.next-build
+
+# scans uploaded in the admin panel
+/uploads/
+!.env.example
+
+# Rust build output
+/backend/target/
+
+# local tools and machine-specific files
+/.claude/
+/deploy/.env
+/deploy/deploy.local
+**/._*
+
+# internal design drafts and screenshots
+/public/concepts/
+/docs/shot-*.jpg
+/docs/plan.html
+
+# translation workspace
+/data/ru_work/

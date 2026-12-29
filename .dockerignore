@@ -1,0 +1,9 @@
+node_modules
+.next
+.next-*
+backend/target
+work
+.env*
+**/._*
+deploy/.env
+uploads
